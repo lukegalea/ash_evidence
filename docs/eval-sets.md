@@ -48,5 +48,5 @@ gold-at-1 coverage reported).
   set — so any split assignment is reconstructible.
 - Split membership never grows onto `AddressedAtom`/`ParseRun` — it
   lives on the eval set, never on the evidence record it exercises.
-- Labelled material stays in-region and private (DEC-MOAT); the SHIPPED
+- Labelled material stays in-region and is not part of this repository; the SHIPPED
   corpus is synthetic CC0 by construction.
