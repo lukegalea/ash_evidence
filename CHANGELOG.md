@@ -4,6 +4,13 @@
 
 ### Added
 
+- `AshEvidence.Explanation.provenance/3` walks past each resolved atom to where it came from: a
+  `:was_generated_by` step to the parse run that cut it, and once per run a `:was_associated_with`
+  step naming the run's `instrument` (with its id and status) and a `:used` step to the document
+  version it read (with its id and content hash). A run or version that does not resolve is an
+  `:unreadable` gap (when `:existence_opts` still finds it) or an `:erased` one, never a drop. The
+  runs and versions are read as the reader, one query each for the batch. (#18)
+
 - `AshEvidence.Explanation.provenance/3`: the atoms an observation cited, as `ash_provenance`
   steps and gaps. A resolved atom is a `:was_derived_from` step; an id that does not resolve is
   an `:erased` gap (with the erasure receipt and a `:was_invalidated_by` step when the host
