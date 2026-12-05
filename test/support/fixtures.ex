@@ -24,9 +24,9 @@ defmodule AshEvidence.Test.Fixtures do
   @doc """
   Ingest a synthetic document version via the domain's code interface.
   """
-  def ingest_document(serial \\ 1) do
+  def ingest_document(serial \\ 1, opts \\ []) do
     bytes = document_bytes(serial)
-    Domain.ingest_document!("image/png", bytes, sha256(bytes))
+    Domain.ingest_document!("image/png", bytes, sha256(bytes), %{}, opts)
   end
 
   @doc """
@@ -47,9 +47,12 @@ defmodule AshEvidence.Test.Fixtures do
   atoms of the version, without pages or geometry. Returns them in seq
   order.
   """
-  def seed_atoms(version, run, lines) do
+  def seed_atoms(version, run, lines), do: seed_atoms_from(version, run, 1, lines)
+
+  @doc "Like `seed_atoms/3`, numbering from `first_seq` (a version's seqs are unique across its runs)."
+  def seed_atoms_from(version, run, first_seq, lines) do
     lines
-    |> Enum.with_index(1)
+    |> Enum.with_index(first_seq)
     |> Enum.map(fn {text, seq} ->
       Domain.ingest_atom!(version.id, run.id, seq, text, :line)
     end)

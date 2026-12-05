@@ -122,7 +122,9 @@ atom content at display time and never stores it.
 `AshEvidence.Explanation.provenance/3` answers the same question on the
 [`ash_provenance`](https://github.com/lukegalea/ash_provenance) contract, without reading any
 atom text: the atoms that still resolve are steps, and an id that does not is a typed gap
-(erased, unreadable or not recorded), never a silent drop.
+(erased, unreadable or not recorded), never a silent drop. It walks past each atom to the parse
+run that cut it (the run's instrument and status) and the document version that run read (its
+content hash), with a typed gap for a link that does not resolve.
 
 ## Provenance
 
