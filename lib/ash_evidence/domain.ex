@@ -18,6 +18,9 @@ defmodule AshEvidence.Domain do
 
   `validate_config_inclusion?: false` because this is a library-shipped
   domain that is deliberately not in any app's `ash_domains`.
+
+  The store loop is `keep_atoms/6`: hosts never hand-roll the
+  version-lookup, run-lifecycle and failure-cleanup sequence around it.
   """
 
   use Ash.Domain, validate_config_inclusion?: false
@@ -98,5 +101,123 @@ defmodule AshEvidence.Domain do
       define :get_eval_item, action: :read, get_by: [:id]
       define :items_for_set, action: :for_set, args: [:eval_set_id]
     end
+  end
+
+  @doc """
+  The store loop: make sure `bytes` has a `DocumentVersion` addressed by
+  `sha256` in the tenant, then record `inputs` as the addressed atoms of
+  one `ParseRun` with `instrument`.
+
+  The version is looked up by `sha256` (passed in, never computed — a
+  host whose intake stores a prefixed digest keeps that identity);
+  `kind` and `bytes` are used only to ingest the version when absent.
+  When the version already has atoms, they are returned with `run: nil,
+  cut?: true` — a re-parse is a cut, not a second run. Otherwise a run is
+  started, one atom is ingested per input (its `seq`, `text`, `kind`,
+  `page`, `geometry` and `source_ids`), and the run is closed `:ok`.
+  An empty input list is a valid closed run with no atoms.
+
+  `inputs` is a list of `AshEvidence.Atomize.input()` maps, or a function
+  of the started run returning `{:ok, inputs}` or `{:error, reason}` —
+  for hosts that derive the atom inputs from the run row itself.
+
+  On an `{:error, reason}` return, or a raise, from the inputs function
+  or from any atom ingest: the run's atoms are destroyed, the run is
+  marked `:failed`, and the error is returned (or the raise re-raised).
+
+  Options: `:tenant` (the version's tenant), `:config` (a map stored on
+  the run row).
+  """
+  @doc since: "0.2.0"
+  @spec keep_atoms(
+          kind :: String.t(),
+          bytes :: binary(),
+          sha256 :: String.t(),
+          instrument :: String.t(),
+          inputs ::
+            [AshEvidence.Atomize.input()]
+            | {:ok, [AshEvidence.Atomize.input()]}
+            | (AshEvidence.ParseRun.t() ->
+                 {:ok, [AshEvidence.Atomize.input()]} | {:error, term()}),
+          opts :: keyword()
+        ) ::
+          {:ok,
+           %{
+             version: AshEvidence.DocumentVersion.t(),
+             run: AshEvidence.ParseRun.t() | nil,
+             atoms: [AshEvidence.AddressedAtom.t()],
+             cut?: boolean()
+           }}
+          | {:error, term()}
+  def keep_atoms(kind, bytes, sha256, instrument, inputs, opts \\ []) do
+    require Ash.Query
+
+    tenant = opts[:tenant]
+
+    version =
+      AshEvidence.DocumentVersion
+      |> Ash.Query.filter(sha256 == ^sha256)
+      |> Ash.read_one!(tenant: tenant, authorize?: false)
+
+    version = version || ingest_document!(kind, bytes, sha256, tenant: tenant)
+
+    case atoms_for_version!(version.id) do
+      [] ->
+        run = start_run(version.id, instrument, opts[:config])
+
+        try do
+          atom_inputs = resolve_inputs(inputs, run)
+          atoms = ingest_atoms(version.id, run.id, atom_inputs)
+          run = mark_parse_run_ok!(run)
+          {:ok, %{version: version, run: run, atoms: atoms, cut?: false}}
+        rescue
+          e ->
+            fail_run(run)
+            reraise e, __STACKTRACE__
+        catch
+          :exit, reason ->
+            fail_run(run)
+            exit(reason)
+
+          {:keep_atoms_error, reason} ->
+            fail_run(run)
+            {:error, reason}
+        end
+
+      existing ->
+        {:ok, %{version: version, run: nil, atoms: existing, cut?: true}}
+    end
+  end
+
+  defp start_run(version_id, instrument, config) do
+    start_parse_run!(version_id, instrument, %{config: config || %{}})
+  end
+
+  defp resolve_inputs(inputs, run)
+
+  defp resolve_inputs(inputs, _run) when is_list(inputs), do: inputs
+  defp resolve_inputs({:ok, inputs}, _run) when is_list(inputs), do: inputs
+
+  defp resolve_inputs(inputs, run) do
+    case inputs.(run) do
+      {:ok, list} when is_list(list) -> list
+      {:error, reason} -> throw({:keep_atoms_error, reason})
+      other -> throw({:keep_atoms_error, other})
+    end
+  end
+
+  defp ingest_atoms(version_id, run_id, inputs) do
+    Enum.map(inputs, fn input ->
+      ingest_atom!(version_id, run_id, input.seq, input.text, input.kind, %{
+        page: input[:page],
+        geometry: input[:geometry],
+        source_ids: input[:source_ids] || []
+      })
+    end)
+  end
+
+  defp fail_run(run) do
+    Enum.each(atoms_for_run!(run.id), &Ash.destroy!(&1, authorize?: false))
+    mark_parse_run_failed!(run)
   end
 end
