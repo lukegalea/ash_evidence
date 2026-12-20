@@ -22,8 +22,38 @@ env:
   MIX_ENV: test
 
 jobs:
+  # Push to main only: a push whose git tree a green run of this workflow already
+  # tested (usually the pull request it came from) skips the suites
+  # (lukegalea/ci-kit tree-dedupe). Every other event runs in full, so a pull
+  # request's required checks never skip.
+  route:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      skip: ${{ github.event_name == 'push' && steps.dedupe.outputs.skip || 'false' }}
+      vouching-run: ${{ steps.dedupe.outputs.vouching-run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: dedupe
+        uses: lukegalea/ci-kit/tree-dedupe@v1
+        with:
+          jobs-required: |
+            Docs (EXTRA_DOCS validation)
+            hex.audit + deps.audit
+            Iron laws judge
+            mix credo --strict
+            MIX_ENV=dev mix compile --warnings-as-errors
+            MIX_ENV=test mix compile --warnings-as-errors
+            mix format --check-formatted
+            mix test
+            REUSE compliance
+
   test:
     name: mix test
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -51,6 +81,8 @@ jobs:
 
   compile-test:
     name: MIX_ENV=test mix compile --warnings-as-errors
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +95,8 @@ jobs:
 
   compile-dev:
     name: MIX_ENV=dev mix compile --warnings-as-errors
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     env:
       MIX_ENV: dev
@@ -79,6 +113,8 @@ jobs:
 
   format:
     name: mix format --check-formatted
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -87,6 +123,8 @@ jobs:
 
   credo:
     name: mix credo --strict
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -99,6 +137,8 @@ jobs:
 
   iron-laws:
     name: Iron laws judge
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     env:
       MIX_ENV: dev
@@ -118,6 +158,8 @@ jobs:
 
   docs:
     name: Docs (EXTRA_DOCS validation)
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     env:
       MIX_ENV: dev
@@ -132,6 +174,8 @@ jobs:
 
   reuse:
     name: REUSE compliance
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -139,6 +183,8 @@ jobs:
 
   dialyzer:
     name: Dialyzer (advisory)
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     # DELIBERATELY non-blocking (ADR 0007, as in ash_judgments). There is no
     # official guidance for running Dialyzer against Ash or Spark, and
@@ -172,6 +218,8 @@ jobs:
   # stay untouched.
   audit:
     name: hex.audit + deps.audit
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
