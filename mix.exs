@@ -54,6 +54,8 @@ defmodule AshEvidence.MixProject do
 
   defp deps do
     [
+      # Test-only: the static checks behind test/serial_files_guard_test.exs.
+      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.1.0", only: :test, runtime: false},
       # Core: the resources this package ships and their Postgres data
       # layer. Deliberately the WHOLE dependency story — no req, no req_llm,
       # no ash_ai: this package never calls an instrument (the README's
