@@ -45,7 +45,7 @@ defmodule AshEvidence do
   version's `AtomRepresentation` projections; without it, lexical-only.
   See `AshEvidence.Retrieval`.
 
-  See the README for the seams the later tickets hang off and
+  See `docs/resources.md` for the resources and
   `usage-rules.md` for the rules that sync into a consumer's AGENTS.md.
   """
 

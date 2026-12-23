@@ -5,7 +5,8 @@
 defmodule AshEvidence.EvalSets.SyntheticCorpus do
   @moduledoc """
   The synthetic CC0 eval corpus: fabricated clinic-service documents and
-  the (document, claim, expected-outcome) items AC-4 measures.
+  the (document, claim, expected-outcome) items the
+  false-supports test measures.
 
   ## Licence
 

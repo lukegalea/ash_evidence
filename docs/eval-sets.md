@@ -1,9 +1,8 @@
-# Eval sets (landed — AST-153)
+# Eval sets
 
 The eval-set layer: versioned, split-drawn sets of labelled items over
 document-version corpora — the measurement substrate for the retrieval
-and adjudication seams. This note's original discipline (below) is now
-enforced by code.
+and adjudication seams. The rules below are enforced by code.
 
 ## The resources
 
@@ -21,7 +20,7 @@ verbatim — audit is never drawn.
 ## The synthetic CC0 corpus
 
 `AshEvidence.EvalSets.SyntheticCorpus.generate/1` produces 500 items
-(the AC-4 substrate): 250 `:supports` (including 30 near-duplicate
+(the measurement set for false supports): 250 `:supports` (including 30 near-duplicate
 document pairs), 125 `:contradicts` (the claimed value present, phrased
 as a denial), 125 `:insufficient` (silent documents), 12 explicit
 `:audit` rows. **Every document and item is dedicated to the public
@@ -31,11 +30,11 @@ GROUP", "SYNTH VENDOR", numbered agreement references) — no real
 document, no copyrighted text, no customer data. Regeneration is
 byte-stable (fixed seed, one `:rand` stream, one build pass).
 
-The measured AC-4 result over this corpus lives in
+The false-supports measurement over this corpus is in
 `test/ac4_false_supports_test.exs` (false-supports rate ≤ 1% with
 gold-at-1 coverage reported).
 
-## The original discipline (binding, now enforced)
+## The rules, and how they are enforced
 
 - **Four splits**: `optimise`, `calibration`, `test` — drawn randomly —
   plus `audit`, which is *never drawn*: audit rows arrive from production

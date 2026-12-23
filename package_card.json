@@ -1,0 +1,67 @@
+{
+  "status": {
+    "stage": "early",
+    "note": "0.x and git only. The test suite runs against real PostgreSQL."
+  },
+  "spectrum": {
+    "rung": "substrate",
+    "note": "It keeps what was read and searched. It decides nothing."
+  },
+  "links": {
+    "domain_map": "https://github.com/lukegalea/ash_enterprise/blob/main/docs/DOMAIN-MAP.md",
+    "spectrum": "https://github.com/lukegalea/ash_enterprise/blob/main/docs/manifesto/08-models-observe-declarations-decide.md#the-spectrum"
+  },
+  "works_with": [
+    {
+      "package": "ash_provenance",
+      "enables": "Where a cited atom came from: its parse run and document version, with a typed gap for what is missing.",
+      "evidence": "lib/ash_evidence/explanation.ex"
+    },
+    {
+      "package": "ash_events",
+      "enables": "Assertions recorded on your audited resource and rebuilt by replay without calling a model.",
+      "evidence": "lib/ash_evidence/assertions/fragment.ex"
+    },
+    {
+      "package": "ash_judgments",
+      "enables": "A judgment's explanation can walk on to the atoms it cited.",
+      "evidence": "lib/ash_evidence/explanation.ex"
+    }
+  ],
+  "surfaces": [
+    {
+      "name": "`AshEvidence.Domain`",
+      "kind": "code interfaces: versions, runs, atoms, packets and eval sets",
+      "evidence": "lib/ash_evidence/domain.ex"
+    },
+    {
+      "name": "`AshEvidence.retrieve/3`",
+      "kind": "lexical and vector search under competing hypotheses",
+      "evidence": "lib/ash_evidence/retrieval.ex"
+    },
+    {
+      "name": "`AshEvidence.Assertions.Fragment`, `Aggregation`",
+      "kind": "fragment for your assertion resource, and its versioned aggregation rule",
+      "evidence": "lib/ash_evidence/assertions/fragment.ex"
+    },
+    {
+      "name": "`AshEvidence.explanation/1`",
+      "kind": "cited atom content, resolved at display time",
+      "evidence": "lib/ash_evidence/explanation.ex"
+    },
+    {
+      "name": "`AshEvidence.Repo`",
+      "kind": "the package's repo, or yours",
+      "evidence": "lib/ash_evidence/repo.ex"
+    }
+  ],
+  "example": "test/pipeline_scratch_test.exs",
+  "limits": [
+    "It never calls an instrument or an embedder. You run OCR, models and embeddings, and record the results.",
+    "It decides nothing. The adjudication loop, thresholds and policy are your code.",
+    "It needs PostgreSQL 18.",
+    "Without pgvector, retrieval is lexical only.",
+    "The assertion resource is yours to define from the fragment; the package persists no assertions itself.",
+    "Packets and eval sets are not scoped by tenant. Runs and atoms are scoped only when you pass `tenant:`."
+  ]
+}

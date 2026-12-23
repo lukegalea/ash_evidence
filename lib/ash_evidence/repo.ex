@@ -57,8 +57,7 @@ defmodule AshEvidence.Repo do
 
   def installed_extensions, do: ["uuid-ossp", "citext", "ash-functions", "btree_gist", "vector"]
 
-  # Phase 0 pins the declared floor to the server the programme develops
-  # against (PostgreSQL 18; the ash_enterprise devenv provides 18.4). This is
-  # ash_postgres' feature-gating declaration, not a runtime server check.
+  # PostgreSQL 18 is the declared floor. This is ash_postgres' feature-gating
+  # declaration, not a runtime server check.
   def min_pg_version, do: %Version{major: 18, minor: 0, patch: 0}
 end

@@ -5,7 +5,7 @@
 defmodule AshEvidence.Test.Fixtures do
   @moduledoc """
   Synthetic fixtures for the suite: a fake document (deterministic bytes,
-  not a real certificate), and the seed helpers that mirror the slice-0
+  not a real certificate), and the seed helpers that follow the
   pipeline sequence — version → run → atoms — with NO instrument on the
   path (the atoms are seeded directly; that is the seam this package
   leaves to the host).
@@ -18,7 +18,7 @@ defmodule AshEvidence.Test.Fixtures do
   @doc "Deterministic fake document bytes: the serial is in the content."
   def document_bytes(serial), do: "SYNTH-DOC-#{serial}\n" <> String.duplicate("body ", 64)
 
-  @doc "The lowercase hex SHA-256 the caller computes (the slice-0 discipline)."
+  @doc "The lowercase hex SHA-256 the caller computes."
   def sha256(bytes), do: Base.encode16(:crypto.hash(:sha256, bytes), case: :lower)
 
   @doc """

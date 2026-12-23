@@ -48,13 +48,6 @@ Facts: stdout is pure JSON (parse it; don't eyeball); first invocation pays mix-
   `DB_HOST`/`PGHOST`, `PGPORT`; the test helper creates and migrates its own
   `ash_evidence_test` database on the fly). `SKIP_DB=1 mix test` excludes the
   `:db`-tagged tests.
-- On the development host, use the `ash_enterprise` devenv (Postgres 18 + toolchain):
-
-  ```bash
-  cd /home/lukegalea/ash_enterprise && devenv shell -- \
-    bash -c 'cd /home/lukegalea/ast-forks/ash_evidence && mix test'
-  ```
-
 - Schema changes go through `mix ash.codegen <name>` (migrations land in
   `priv/repo/migrations`, the path hosts configure; the test helper applies them and
   also `priv/test_repo/migrations`, the hand-written test-host tables). CI checks
