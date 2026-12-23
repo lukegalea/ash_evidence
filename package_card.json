@@ -55,6 +55,12 @@
       "evidence": "lib/ash_evidence/repo.ex"
     }
   ],
+  "journeys": [
+    {
+      "title": "Acknowledge a policy",
+      "page": "https://github.com/lukegalea/ash_enterprise/blob/main/docs/journeys/en/acknowledge_a_policy.md"
+    }
+  ],
   "example": "test/pipeline_scratch_test.exs",
   "limits": [
     "It never calls an instrument or an embedder. You run OCR, models and embeddings, and record the results.",
