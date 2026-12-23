@@ -93,6 +93,8 @@ end
 
 <!-- package-card:journeys:start -->
 
+- [Acknowledge a policy](https://github.com/lukegalea/ash_enterprise/blob/main/docs/journeys/en/acknowledge_a_policy.md)
+
 A worked example that CI runs: [`test/pipeline_scratch_test.exs`](test/pipeline_scratch_test.exs).
 
 <!-- package-card:journeys:end -->
