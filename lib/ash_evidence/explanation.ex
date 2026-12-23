@@ -4,8 +4,8 @@
 
 defmodule AshEvidence.Explanation do
   @moduledoc """
-  The explanation data function: what a review surface (the AST-57
-  shape) needs to show WHY an assertion says what it says.
+  The explanation data function: what a review surface
+  needs to show WHY an assertion says what it says.
 
   The explanation IS the evidence — a System One model gives no reasons
   — so the display datum is built from recorded facts only: the cited

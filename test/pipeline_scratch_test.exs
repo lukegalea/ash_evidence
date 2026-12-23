@@ -4,15 +4,13 @@
 
 defmodule AshEvidence.PipelineScratchTest do
   @moduledoc """
-  The scratch end-to-end, mirroring the slice-0 flow with no instrument on
-  the path:
+  The scratch end-to-end, with no instrument on the path:
 
       document bytes → DocumentVersion → ParseRun (:pending) →
       atoms seeded directly (the host-side seam) → ParseRun (:ok) →
       the version's atoms read back, seq-addressed.
 
-  Offline by construction — this is slice-0's `skip_instruments` posture:
-  the machinery is exercised, the instrument is not called (this package
+  Offline by construction: the machinery is exercised, the instrument is not called (this package
   never calls one).
   """
 
