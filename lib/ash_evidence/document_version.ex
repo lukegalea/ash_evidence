@@ -44,11 +44,6 @@ defmodule AshEvidence.DocumentVersion do
   representations, candidate sets, evaluations, packets and eval items.
   Erase host documents only, never corpus versions: eval items that cite a
   version go with it.
-
-  Ported from the slice-0 blob (`AshEnterprise.Evidence.Blob`): bytes,
-  content hash, immutable-by-action-shape. Deltas: slice-0 carried
-  `subject_ref` and the zone's data-class/residency machinery — host
-  posture, not pipeline; the standalone package content-addresses instead.
   """
 
   use Ash.Resource,
@@ -87,8 +82,8 @@ defmodule AshEvidence.DocumentVersion do
 
     attribute :bytes, :binary, allow_nil?: false, public?: false
 
-    # Lowercase hex SHA-256 of `bytes`, computed by the caller (the slice-0
-    # discipline: the pipeline hashes, the store records).
+    # Lowercase hex SHA-256 of `bytes`, computed by the caller: the
+    # caller hashes, the store records.
     attribute :sha256, :string, allow_nil?: false, public?: true
 
     attribute :created_at, :utc_datetime_usec do

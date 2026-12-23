@@ -38,12 +38,6 @@ defmodule AshEvidence.AddressedAtom do
   is the address of a span below its own atom — there are no character
   offsets. An atom derived from others (an extraction citing the atoms it
   read) uses the same field the same way.
-
-  Ported from the slice-0 atom (`AshEnterprise.Evidence.TextAtom`: seq +
-  text, `unique_seq_per_blob`, the sorted `for_blob` read). Deltas: atoms
-  hang off a parse run (slice-0's OCR was implicit in the blob), and carry
-  `source_ids`, `kind`, `page` and `geometry` — which is where retrieval
-  and packets hook in.
   """
 
   use Ash.Resource,

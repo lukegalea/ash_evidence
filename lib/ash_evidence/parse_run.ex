@@ -57,20 +57,11 @@ defmodule AshEvidence.ParseRun do
   page the instrument left as stored has no entry. The package records the
   key and never reads it.
 
-  Ported from the slice-0 observation envelope's discipline
-  (`AshEnterprise.Evidence.Observation`): status is an enum, transitions
-  are named actions, and the record stays. Deltas: the envelope's
-  digest_only machinery (`state_digest`, `record_hash`, `raw` +
-  tombstoning) and the shadow/calibration mode gate are NOT ported in this
-  ticket — ParseRun is the run row; the observation seam lands with the
-  retrieval/packets tickets that need it.
-
   Deleting a version deletes its runs, by foreign-key cascade.
 
-  A version may carry many runs (slice-0's pipeline made three passes per
-  blob — OCR, extraction, verification — and a re-parse is a new pass, so
-  there is deliberately no unique identity tying a run to one per
-  version).
+  A version may carry many runs (an OCR pass, an extraction pass, a
+  re-parse), so there is deliberately no unique identity tying a run to one
+  per version.
   """
 
   use Ash.Resource,

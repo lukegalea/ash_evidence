@@ -7,10 +7,8 @@ defmodule AshEvidence.MixProject do
 
   @version "0.2.0"
   @description """
-  The evidence pipeline substrate for Ash: immutable document versions,
-  instrument parse runs, and the addressed atoms a run produces. This
-  package records; it never calls an instrument — OCR/LLM wiring lives with
-  the host, and the run row is the seam where it plugs in.
+  Records the documents a decision rests on: immutable versions, parse runs and addressed text spans,
+  with search over them. It never calls a model.
   """
 
   def project do
@@ -107,7 +105,11 @@ defmodule AshEvidence.MixProject do
         [
           "README.md",
           "CHANGELOG.md",
-          "usage-rules.md"
+          "usage-rules.md",
+          "docs/resources.md",
+          "docs/database.md",
+          "docs/eval-sets.md",
+          "docs/eval-corpus.md"
         ] ++ extra_docs()
     ]
   end

@@ -11,7 +11,7 @@ defmodule AshEvidence.Domain do
   Hosts call the code interfaces directly and do not list this module in
   their `ash_domains`: the resources use `AshEvidence.repo/0`, and a listed
   domain would make the host's `mix ash.codegen` write these tables into the
-  host's own migrations. The code interfaces mirror the slice-0 pipeline
+  host's own migrations. The code interfaces follow the pipeline
   sequence: ingest a document version, start a parse run, seed/record
   atoms, close the run — and the retrieval seams: project an atom for the
   vector leg, record the embedding the host's model produced.

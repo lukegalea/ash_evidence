@@ -21,6 +21,7 @@ path = [
   "REUSE.toml",
   "docs/*.md",
   "mix.lock",
+  "package_card.json",
   "priv/resource_snapshots/**/*.json",
   "scripts/extra-docs.baseline",
   "scripts/iron-laws.baseline.json",
