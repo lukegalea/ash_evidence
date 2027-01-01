@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Security
+
+- Lock ash 3.43.2 for this repository's own builds, past their published advisories. The requirements in
+  `mix.exs` are unchanged: a host takes the fixes in its own lock.
+
 ### Added
 
 - `AshEvidence.Explanation.provenance/3` walks past each resolved atom to where it came from: a
